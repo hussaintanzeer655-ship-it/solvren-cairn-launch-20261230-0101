@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solvren Cairn One — Silence, Sculpted</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0E0F12;
+  --surface: #1B1D22;
+  --ink: #F2EFE9;
+  --muted: rgba(242, 239, 233, 0.64);
+  --line: rgba(242, 239, 233, 0.12);
+  --accent: #E86A33;
+  --accent-glow: rgba(232, 106, 51, 0.28);
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+body { background: var(--bg); color: var(--ink); overflow-x: hidden; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+#scroll-progress {
+  position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+  background: linear-gradient(90deg, var(--accent), #f59b6e);
+  z-index: 100; transition: width 0.08s linear;
+}
+#stage {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(circle at 68% 46%, rgba(232, 106, 51, 0.12), transparent 52%),
+              radial-gradient(circle at 20% 80%, rgba(27, 29, 34, 0.7), transparent 60%);
+}
+#stage canvas { display: block; width: 100%; height: 100%; }
+
+header {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.15rem clamp(1.25rem, 4vw, 3.5rem);
+  background: rgba(14, 15, 18, 0.72);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-family: var(--serif); font-size: 1.45rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--ink); text-decoration: none;
+  display: flex; align-items: center; gap: 0.65rem;
+}
+.brand-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+nav { display: flex; align-items: center; gap: 2rem; }
+nav a {
+  color: var(--muted); text-decoration: none; font-size: 0.8rem;
+  letter-spacing: 0.12em; text-transform: uppercase; transition: color 0.25s ease;
+}
+nav a:hover { color: var(--ink); }
+.nav-pill {
+  padding: 0.55rem 1.15rem; border: 1px solid rgba(232, 106, 51, 0.5);
+  border-radius: 999px; color: var(--ink); transition: background 0.25s, border-color 0.25s;
+}
+.nav-pill:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+main { position: relative; z-index: 2; }
+section {
+  position: relative; min-height: 92vh;
+  padding: clamp(4.5rem, 9vw, 8.5rem) clamp(1.25rem, 5vw, 4.5rem);
+  display: flex; align-items: center;
+}
+.container { width: 100%; max-width: 1220px; margin: 0 auto; }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 1.25rem;
+}
+.eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--accent); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.04; letter-spacing: -0.01em; }
+h1 { font-size: clamp(3.3rem, 8.2vw, 7.2rem); margin-bottom: 1.4rem; }
+h2 { font-size: clamp(2.4rem, 5.2vw, 4.5rem); margin-bottom: 1.25rem; }
+.lead { font-size: clamp(1.02rem, 1.4vw, 1.2rem); color: var(--muted); max-width: 36rem; font-weight: 300; }
+
+.hero { min-height: calc(100vh - 64px); align-items: flex-end; padding-bottom: clamp(4rem, 8vh, 6.5rem); }
+.hero-copy { max-width: 640px; }
+.hero-meta {
+  display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 2.5rem;
+  padding-top: 1.5rem; border-top: 1px solid var(--line);
+  font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+}
+.hero-meta strong { display: block; color: var(--ink); font-weight: 500; margin-top: 0.25rem; }
+
+.marquee {
+  position: relative; z-index: 3; overflow: hidden;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: rgba(27, 29, 34, 0.85); padding: 1rem 0;
+}
+.marquee-track {
+  display: flex; width: max-content; gap: 3rem;
+  animation: marquee 28s linear infinite;
+}
+.marquee span {
+  font-family: var(--serif); font-size: 1.25rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted); white-space: nowrap;
+}
+.marquee span em { color: var(--accent); font-style: normal; margin-right: 3rem; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.split { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2rem; align-items: center; }
+.col-left { grid-column: 1 / span 6; }
+.col-right { grid-column: 7 / span 6; }
+.panel {
+  background: rgba(27, 29, 34, 0.76); border: 1px solid var(--line);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  padding: clamp(1.75rem, 3.5vw, 3rem); border-radius: 16px;
+  transition: transform 0.35s ease, border-color 0.35s ease;
+}
+.panel:hover { transform: translateY(-4px); border-color: rgba(232, 106, 51, 0.45); }
+
+.diagram-list { list-style: none; margin-top: 1.75rem; display: grid; gap: 1rem; }
+.diagram-list li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  padding-bottom: 0.85rem; border-bottom: 1px solid var(--line); font-size: 0.92rem;
+}
+.diagram-list span { color: var(--muted); }
+.diagram-list strong { font-weight: 500; color: var(--ink); text-align: right; }
+
+.circadian-bar {
+  margin-top: 2rem; height: 6px; border-radius: 999px;
+  background: linear-gradient(90deg, #1B1D22 0%, #5c2718 35%, #E86A33 75%, #F2EFE9 100%);
+  position: relative; overflow: hidden;
+}
+.circadian-labels {
+  display: flex; justify-content: space-between; margin-top: 0.65rem;
+  font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+}
+
+.dial-visual {
+  display: flex; align-items: center; gap: 1.75rem; margin-top: 2rem;
+  padding: 1.25rem; border-radius: 12px; background: rgba(14, 15, 18, 0.65);
+  border: 1px solid var(--line);
+}
+.dial-svg { width: 76px; height: 76px; flex-shrink: 0; }
+.dial-svg .notch { transform-origin: 38px 38px; transition: transform 0.3s ease; }
+
+.spec-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-top: 2.5rem;
+}
+.spec-card {
+  background: rgba(27, 29, 34, 0.78); border: 1px solid var(--line);
+  border-radius: 14px; padding: 1.6rem;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+.spec-card:hover { transform: translateY(-4px); border-color: rgba(232, 106, 51, 0.5); }
+.spec-val { font-family: var(--serif); font-size: 2.35rem; color: var(--ink); line-height: 1; }
+.spec-label {
+  margin-top: 0.65rem; font-size: 0.75rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted);
+}
+
+.reserve-box {
+  text-align: center; max-width: 760px; margin: 0 auto;
+  background: linear-gradient(180deg, rgba(27, 29, 34, 0.9), rgba(14, 15, 18, 0.92));
+  border: 1px solid rgba(232, 106, 51, 0.35); border-radius: 22px;
+  padding: clamp(2.5rem, 6vw, 4.75rem) clamp(1.5rem, 4vw, 3.5rem);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(242, 239, 233, 0.08);
+}
+.reserve-box .lead { margin: 0 auto 2.25rem; }
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 0.85rem;
+  background: var(--accent); color: #0E0F12; border: none; cursor: pointer;
+  font-family: var(--sans); font-size: 0.88rem; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 1.15rem 2.35rem; border-radius: 999px;
+  box-shadow: 0 12px 36px var(--accent-glow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+.cta-btn:hover { transform: translateY(-2px); background: #f27c47; box-shadow: 0 18px 46px rgba(232, 106, 51, 0.42); }
+.reserve-note { margin-top: 1.25rem; font-size: 0.8rem; color: var(--muted); min-height: 1.25rem; }
+
+footer {
+  position: relative; z-index: 2; padding: 2.5rem clamp(1.25rem, 5vw, 4.5rem);
+  border-top: 1px solid var(--line); background: rgba(14, 15, 18, 0.9);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
+  font-size: 0.78rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 900px) {
+  nav a:not(.nav-pill) { display: none; }
+  .col-left, .col-right { grid-column: 1 / -1; }
+  .spec-grid { grid-template-columns: repeat(2, 1fr); }
+  section { min-height: auto; }
+}
+@media (max-width: 520px) {
+  .spec-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee-track { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+</style>
+</head>
+<body>
+<div id="scroll-progress" aria-hidden="true"></div>
+<div id="stage" aria-hidden="true"></div>
+
+<header>
+  <a class="brand" href="#hero"><span class="brand-dot"></span>Solvren</a>
+  <nav aria-label="Primary">
+    <a href="#acoustics">Acoustics</a>
+    <a href="#circadian">Light Core</a>
+    <a href="#ritual">Ritual</a>
+    <a href="#craft">Specs</a>
+    <a class="nav-pill" href="#reserve">Batch 01</a>
+  </nav>
+</header>
+
+<main>
+  <section id="hero" class="hero">
+    <div class="container">
+      <div class="hero-copy reveal">
+        <div class="eyebrow">Solvren Cairn One</div>
+        <h1>Silence,<br>Sculpted.</h1>
+        <p class="lead">Meet Solvren Cairn One, an architectural bedside resonator engineered for deeper rest and gentle waking. Pure acoustic warmth and circadian light, housed in zero-screen matte stillness.</p>
+        <div class="hero-meta">
+          <div>Acoustic Field<strong>360° Pink-Noise Baffles</strong></div>
+          <div>Dawn Cycle<strong>30-Minute Amber Ramp</strong></div>
+          <div>Interface<strong>Zero Screens · One Dial</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span><em>●</em>Screen-Free Bedside Acoustics</span>
+      <span><em>●</em>Circadian Dawn Beacon</span>
+      <span><em>●</em>Machined Matte Slate</span>
+      <span><em>●</em>Sub-4W Silent Operation</span>
+      <span><em>●</em>Screen-Free Bedside Acoustics</span>
+      <span><em>●</em>Circadian Dawn Beacon</span>
+      <span><em>●</em>Machined Matte Slate</span>
+      <span><em>●</em>Sub-4W Silent Operation</span>
+    </div>
+  </div>
+
+  <section id="acoustics" data-parallax="0.06">
+    <div class="container split">
+      <div class="col-left panel reveal">
+        <div class="eyebrow">01 · Acoustic Architecture</div>
+        <h2>Noise Turned<br>Into Velvet.</h2>
+        <p class="lead">Three concentric baffle rings disperse analog-tuned pink noise evenly across every corner of your bedroom. Scroll to separate the chassis and inspect a resonance chamber crafted to soften city disruption without ear fatigue.</p>
+        <ul class="diagram-list">
+          <li><span>Upper Horn</span><strong>Inverted Omnidirectional Waveguide</strong></li>
+          <li><span>Diffuser Stack</span><strong>3 Concentric Torus Baffles</strong></li>
+          <li><span>Resonance Column</span><strong>Damped Matte-Slate Cylinder</strong></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="circadian" data-parallax="-0.05">
+    <div class="container split">
+      <div class="col-right panel reveal">
+        <div class="eyebrow">02 · Circadian Light Core</div>
+        <h2>Dusk on Cue,<br>Dawn Without Shock.</h2>
+        <p class="lead">Suspended within the crown, an amber light sphere dims through sunset wavelengths to cue natural evening rest. Each morning, it brightens gradually over thirty minutes so you wake before a single chime sounds.</p>
+        <div class="circadian-bar" role="presentation"></div>
+        <div class="circadian-labels">
+          <span>21:30 · Dusk Cue</span>
+          <span>00:00 · Deep Obsidian</span>
+          <span>06:30 · Amber Dawn</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ritual" data-parallax="0.05">
+    <div class="container split">
+      <div class="col-left panel reveal">
+        <div class="eyebrow">03 · Tactile Ritual</div>
+        <h2>No Apps. No Screens.<br>One Dial.</h2>
+        <p class="lead">Leave your phone outside the bedroom and shape the entire night through one weighted rotary control. A single turn tunes acoustic depth, and a quiet press begins your nightly wind-down sequence.</p>
+        <div class="dial-visual">
+          <svg class="dial-svg" viewBox="0 0 76 76" fill="none" aria-hidden="true">
+            <circle cx="38" cy="38" r="35" stroke="rgba(242,239,233,0.18)" stroke-width="1.5"/>
+            <circle cx="38" cy="38" r="24" fill="#1B1D22" stroke="rgba(242,239,233,0.35)" stroke-width="1.5"/>
+            <rect id="dial-notch" class="notch" x="36.5" y="16" width="3" height="11" rx="1.5" fill="#E86A33"/>
+          </svg>
+          <div>
+            <strong style="display:block;font-weight:500;margin-bottom:0.25rem;">Weighted Detent Control</strong>
+            <span style="font-size:0.86rem;color:var(--muted);">Continuous rotary acoustic warmth with a soft mechanical press for dusk-to-dawn sequencing.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="craft" data-parallax="-0.04">
+    <div class="container reveal">
+      <div class="eyebrow">04 · Craft &amp; Specifications</div>
+      <h2>Built for Ten Thousand Nights.</h2>
+      <p class="lead">Machined matte-anodized rings, a dense weighted slate plinth, and modular internals designed for lasting serviceability. Draws under four watts while operating in complete mechanical silence.</p>
+      <div class="spec-grid">
+        <div class="spec-card"><div class="spec-val">&lt; 4W</div><div class="spec-label">Active Power Draw</div></div>
+        <div class="spec-card"><div class="spec-val">0 dBA</div><div class="spec-label">Mechanical Fan Noise</div></div>
+        <div class="spec-card"><div class="spec-val">30 min</div><div class="spec-label">Circadian Dawn Ramp</div></div>
+        <div class="spec-card"><div class="spec-val">100%</div><div class="spec-label">Modular Serviceability</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reserve">
+    <div class="container">
+      <div class="reserve-box reveal">
+        <div class="eyebrow" style="justify-content:center;">05 · First Edition Reserve</div>
+        <h2>Claim Batch 01.</h2>
+        <p class="lead">Assembled in small numbered runs for Spring 2027 dispatch and backed by a hundred-night home trial. Reserve your Solvren Cairn One today and reclaim the quietest hours of your day.</p>
+        <button id="reserve-btn" class="cta-btn" type="button">Reserve Cairn One — Batch 01</button>
+        <div id="reserve-note" class="reserve-note" aria-live="polite">Numbered First Edition · Spring 2027 Dispatch · 100-Night Home Trial</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Solvren Architectural Sleep Systems</span>
+  <span>Cairn One · Screen-Free Bedside Acoustics &amp; Circadian Light</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="hero-model.js"></script>
+<script>
+(function () {
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var progressEl = document.getElementById('scroll-progress');
+  var dialNotch = document.getElementById('dial-notch');
+  var parallaxEls = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+  var scrollNorm = 0;
+
+  // Scroll-reveal observer
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reducedMotion) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.16 });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('is-visible'); });
+  }
+
+  // Reserve CTA interaction
+  var reserveBtn = document.getElementById('reserve-btn');
+  var reserveNote = document.getElementById('reserve-note');
+  if (reserveBtn && reserveNote) {
+    reserveBtn.addEventListener('click', function () {
+      reserveBtn.textContent = 'Batch 01 Allocation Held';
+      reserveNote.textContent = 'Demo preview: your numbered Spring 2027 Cairn One reservation slot is highlighted.';
+    });
+  }
+
+  function onScroll() {
+    var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    scrollNorm = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    if (progressEl) progressEl.style.width = (scrollNorm * 100).toFixed(2) + '%';
+    if (dialNotch && !reducedMotion) {
+      dialNotch.style.transform = 'rotate(' + (scrollNorm * 240).toFixed(1) + 'deg)';
+    }
+    if (!reducedMotion) {
+      parallaxEls.forEach(function (el) {
+        var speed = parseFloat(el.getAttribute('data-parallax')) || 0;
+        var rect = el.getBoundingClientRect();
+        var offset = (rect.top - window.innerHeight * 0.5) * speed;
+        el.style.transform = 'translate3d(0,' + offset.toFixed(1) + 'px,0)';
+      });
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Three.js Hero Stage
+  if (typeof THREE === 'undefined') return;
+
+  var stage = document.getElementById('stage');
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0.55, 5.4);
+
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (e) {
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  stage.appendChild(renderer.domElement);
+
+  // Lighting
+  scene.add(new THREE.HemisphereLight(0xf2efe9, 0x0e0f12, 0.75));
+  var keyLight = new THREE.DirectionalLight(0xf2efe9, 1.35);
+  keyLight.position.set(4, 6, 5);
+  scene.add(keyLight);
+
+  var rimLight = new THREE.DirectionalLight(0xe86a33, 1.4);
+  rimLight.position.set(-4, 2.5, -3);
+  scene.add(rimLight);
+
+  var dawnLight = new THREE.PointLight(0xe86a33, 1.8, 9);
+  dawnLight.position.set(0, 1.25, 0.4);
+  scene.add(dawnLight);
+
+  // Fallback inline Cairn One model
+  function buildFallbackHero() {
+    var g = new THREE.Group();
+    var slateMat = new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.52, metalness: 0.35 });
+    var darkMat = new THREE.MeshStandardMaterial({ color: 0x111216, roughness: 0.65, metalness: 0.4 });
+    var ringMat = new THREE.MeshStandardMaterial({ color: 0x2a2d35, roughness: 0.38, metalness: 0.62 });
+    var accentMat = new THREE.MeshStandardMaterial({
+      color: 0xe86a33, emissive: 0xe86a33, emissiveIntensity: 0.85, roughness: 0.25, metalness: 0.1
+    });
+
+    // Weighted plinth + 4 recessed cylinder footing pads
+    var plinth = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.28, 1.45), slateMat);
+    plinth.position.y = -1.05;
+    g.add(plinth);
+    [[-0.82, -0.52], [0.82, -0.52], [-0.82, 0.52], [0.82, 0.52]].forEach(function (p) {
+      var foot = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 24), darkMat);
+      foot.position.set(p[0], -1.23, p[1]);
+      g.add(foot);
+    });
+
+    // Offset front tactile rotary dial + notch
+    var dialGroup = new THREE.Group();
+    dialGroup.position.set(0.58, -1.05, 0.74);
+    var dial = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.08, 32), ringMat);
+    dial.rotation.x = Math.PI / 2;
+    dialGroup.add(dial);
+    var notch = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.09, 0.02), accentMat);
+    notch.position.set(0, 0.07, 0.045);
+    dialGroup.add(notch);
+    g.add(dialGroup);
+    g.userData.dial = dialGroup;
+
+    // Central matte-slate acoustic resonance column
+    var column = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.56, 1.65, 48), slateMat);
+    column.position.y = -0.1;
+    g.add(column);
+
+    // Inverted tapered cone omnidirectional sound-wave horn
+    var horn = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.52, 48, 1, true), darkMat);
+    horn.rotation.x = Math.PI;
+    horn.position.y = 0.52;
+    g.add(horn);
+
+    // Three concentric torus acoustic diffuser baffles
+    var baffles = [];
+    [0.05, 0.42, 0.78].forEach(function (y, i) {
+      var torus = new THREE.Mesh(new THREE.TorusGeometry(0.68 - i * 0.04, 0.065, 24, 64), ringMat);
+      torus.rotation.x = Math.PI / 2;
+      torus.position.y = y;
+      torus.userData.baseY = y;
+      g.add(torus);
+      baffles.push(torus);
+    });
+    g.userData.baffles = baffles;
+
+    // Circadian dawn core sphere
+    var core = new THREE.Mesh(new THREE.SphereGeometry(0.28, 36, 36), accentMat);
+    core.position.y = 0.96;
+    core.userData.baseY = 0.96;
+    g.add(core);
+    g.userData.core = core;
+    g.userData.coreMat = accentMat;
+
+    return g;
+  }
+
+  var hero;
+  try {
+    hero = typeof createHeroModel === 'function' ? createHeroModel(THREE) : null;
+  } catch (e) {
+    hero = null;
+  }
+  if (!hero) hero = buildFallbackHero();
+
+  // Normalize scale and center hero
+  var box = new THREE.Box3().setFromObject(hero);
+  var size = new THREE.Vector3();
+  var center = new THREE.Vector3();
+  box.getSize(size);
+  box.getCenter(center);
+  var maxDim = Math.max(size.x, size.y, size.z) || 1;
+  var scale = 2.6 / maxDim;
+  hero.scale.setScalar(scale);
+  hero.position.sub(center.multiplyScalar(scale));
+
+  var heroRoot = new THREE.Group();
+  heroRoot.add(hero);
+  scene.add(heroRoot);
+
+  var mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  window.addEventListener('pointermove', function (e) {
+    mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse.ty = (e.clientY / window.innerHeight) * 2 - 1;
+  }, { passive: true });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var t = clock.getElapsedTime();
+
+    mouse.x += (mouse.tx - mouse.x) * 0.05;
+    mouse.y += (mouse.ty - mouse.y) * 0.05;
+
+    var isWide = window.innerWidth > 900;
+    var targetX = isWide ? (0.95 - scrollNorm * 1.45) : 0;
+    heroRoot.position.x += (targetX - heroRoot.position.x) * 0.06;
+    heroRoot.position.y = reducedMotion ? 0 : Math.sin(t * 0.9) * 0.06;
+
+    if (!reducedMotion) {
+      heroRoot.rotation.y = t * 0.22 + scrollNorm * Math.PI * 1.4 + mouse.x * 0.35;
+      heroRoot.rotation.x = 0.14 + mouse.y * 0.18;
+    }
+
+    // Exploded view baffles, dawn core elevation, and dial rotation on scroll
+    var explode = Math.sin(Math.min(1, scrollNorm * 1.4) * Math.PI);
+    if (hero.userData.baffles) {
+      hero.userData.baffles.forEach(function (b, idx) {
+        b.position.y = b.userData.baseY + explode * (idx + 1) * 0.18;
+      });
+    }
+    if (hero.userData.core) {
+      hero.userData.core.position.y = hero.userData.core.userData.baseY + scrollNorm * 0.42;
+      var glow = 0.55 + scrollNorm * 1.45;
+      if (hero.userData.coreMat) hero.userData.coreMat.emissiveIntensity = glow;
+      dawnLight.intensity = 1.2 + scrollNorm * 2.2;
+      dawnLight.position.y = 1.0 + scrollNorm * 0.55;
+    }
+    if (hero.userData.dial) {
+      hero.userData.dial.rotation.z = -scrollNorm * Math.PI * 1.6;
+    }
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
